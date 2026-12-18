@@ -6,7 +6,7 @@
 <title>Mario store</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#7a35e8">
+<meta name="theme-color" content="#0E0B2E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mario store">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -129,6 +129,22 @@ header{position:sticky}.sugg{position:absolute;left:16px;right:16px;z-index:30;b
 .sg-ph{display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:#12355b}.sg-t{display:flex;flex-direction:column;min-width:0}
 .sg-n{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sg-p{font-size:13px;color:var(--brand2);font-weight:700}.sg-p .old{font-size:11px}
 .sg-all{width:100%;padding:11px;border:0;background:var(--bg);color:var(--brand2);font:inherit;font-weight:800;cursor:pointer}.sg-none{padding:14px;color:var(--mute);font-size:14px;text-align:center}
+
+/* ---- dark neon theme (colors only) ---- */
+:root,:root:not([data-theme="light"]),:root[data-theme="dark"],:root[data-theme="light"]{--bg:#0E0B2E;--surface:#1A1545;--ink:#F3EEFF;--mute:#ABA3D6;--line:#2F2766;--grad:linear-gradient(135deg,#FF2E93 0%,#B23CF0 50%,#3D63F0 100%);--brand:var(--grad);--brand2:#C79BFF;--on-brand:#fff;--c:#00C8F0;--m:#FF2E93;color-scheme:dark}
+body{background-color:#0E0B2E;background-image:radial-gradient(520px circle at 0% 0%,rgba(178,60,240,.28),transparent 65%),radial-gradient(460px circle at 100% 35%,rgba(61,99,240,.20),transparent 65%),radial-gradient(380px circle at 85% 0%,rgba(255,46,147,.16),transparent 65%);background-attachment:fixed}
+header{background:rgba(14,11,46,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.search,.chip,.quick button,.steps div,.card,.about,.sugg{background-color:#1A1545;border-color:#2F2766}
+.chip[aria-pressed="true"],.cartbtn,.book,.primary,.cartbar{box-shadow:0 6px 22px rgba(178,60,240,.45)}
+.card{box-shadow:0 8px 24px rgba(5,3,20,.45)}
+.price,.sg-p{color:#FFD23F}
+.hero{background:radial-gradient(260px circle at 100% 0%,rgba(255,46,147,.35),transparent 70%),radial-gradient(300px circle at 0% 100%,rgba(61,99,240,.35),transparent 70%),linear-gradient(135deg,#2A1670,#16104A 55%,#122063);border:1.5px solid rgba(199,155,255,.35);box-shadow:0 0 40px rgba(178,60,240,.35)}
+.hero::after{background:rgba(178,60,240,.22)}
+.hero a{background:var(--grad);color:#fff;box-shadow:0 8px 26px rgba(178,60,240,.55)}
+.steps b{box-shadow:0 0 12px rgba(178,60,240,.6)}
+.st-low{background:rgba(255,210,63,.14);color:#FFD23F}.st-out{background:rgba(255,80,80,.15);color:#FF8A8A}.st-order{background:rgba(0,200,240,.14);color:#6FDcff}
+.view{color:var(--ink)}
+.toast{background:#F3EEFF;color:#0E0B2E}
 </style>
 </head>
 <body>

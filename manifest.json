@@ -3,8 +3,8 @@
  "short_name": "Mario store",
  "start_url": "./",
  "display": "standalone",
- "background_color": "#ffffff",
- "theme_color": "#7a35e8",
+ "background_color": "#0E0B2E",
+ "theme_color": "#0E0B2E",
  "lang": "ar",
  "dir": "rtl",
  "icons": [
