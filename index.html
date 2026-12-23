@@ -255,10 +255,9 @@ function openSheet(h){$("sheet").onclick=null;$("sheet").innerHTML='<button clas
 function closeSheet(){$("bg").classList.remove("open")}
 function baseId(k){return String(k).split("|")[0]}
 function colorOf(k){var i=String(k).indexOf("|");return i<0?"":String(k).slice(i+1)}
-function colorsOf(p){return String(p.colors||"").split(/[,،\n]+/).map(function(s){return s.trim()}).filter(Boolean)}
-function singleOf(p){var n=Number(p.single);return n>0?n:0}
+function variantsOf(p){return (Array.isArray(p.variants)?p.variants:[]).map(function(v){return {n:String(v&&v.n||"").trim(),p:Number(v&&v.p)||0}}).filter(function(v){return v.n&&v.p>0})}
 // cart key: "id" (whole product / set) or "id|color" (single bottle of that color)
-function byId(id){var b=baseId(id),p=PRODUCTS.filter(function(p){return p.id==b})[0],c=colorOf(id);if(!p||!c)return p;var q=Object.assign({},p);q.name=p.name+" - "+c;q.color0=p.color;if(singleOf(p))q.price=singleOf(p);return q}
+function byId(id){var b=baseId(id),p=PRODUCTS.filter(function(p){return p.id==b})[0],c=colorOf(id);if(!p||!c)return p;var q=Object.assign({},p);q.name=p.name+" - "+c;var v=variantsOf(p).filter(function(v){return v.n===c})[0];if(!v)return p;q.price=v.p;return q}
 
 function specsHtml(p){var L=String(p.specs||"").split("\n").map(function(s){return s.trim()}).filter(Boolean);if(!L.length)return "";
   return '<h3 class="subh">المواصفات</h3><table class="specs">'+L.map(function(l){var i=l.search(/[:：]/);return i>0?'<tr><th>'+esc(l.slice(0,i).trim())+'</th><td>'+esc(l.slice(i+1).trim())+'</td></tr>':'<tr><td colspan="2">'+esc(l)+'</td></tr>'}).join("")+'</table>'}
@@ -284,8 +283,8 @@ function showProduct(id){
 function askQty(id){
   var p = byId(id), q = 1;if(!p)return;
   if(isOut(p))return toast("هذا المنتج نفد من المخزن");
-  var cl=colorsOf(p),sg=singleOf(p);
-  if(!cl.length){
+  var vs=variantsOf(p);
+  if(!vs.length){
     openSheet('<h2>حجز الكمية</h2><div class="row"><div><div class="name">'+esc(p.name)+'</div><div class="cat">'+fmt(unitPrice(p))+' للقطعة</div>'+stockHtml(p)+'</div><div class="qty"><button data-d="-1" aria-label="أنقص">−</button><b id="qv">1</b><button data-d="1" aria-label="زِد">+</button></div></div><button class="primary" id="addBtn">أضف للسلة</button>');
     $("sheet").onclick = function(e){
       var t = e.target;
@@ -294,24 +293,23 @@ function askQty(id){
     };
     return;
   }
-  // product with colors: whole set (if single price is defined) or single colors
-  var mode=sg?"set":"col",cq={};cl.forEach(function(c){cq[c]=0});
-  var sp=Object.assign({},p);if(sg)sp.price=sg;
+  // product with single variants (colors): each has its own price and quantity
+  var mode=p.sellSet?"set":"col",cq=vs.map(function(){return 0});
   function draw(){
-    var tabs=sg?'<div class="chips" style="margin:0 0 10px"><button class="chip" aria-pressed="'+(mode==="set")+'" data-mode="set">السيت كامل</button><button class="chip" aria-pressed="'+(mode==="col")+'" data-mode="col">ألوان منفردة</button></div>':'';
+    var tabs=p.sellSet?'<div class="chips" style="margin:0 0 10px"><button class="chip" aria-pressed="'+(mode==="set")+'" data-mode="set">السيت كامل</button><button class="chip" aria-pressed="'+(mode==="col")+'" data-mode="col">ألوان منفردة</button></div>':'';
     var body;
     if(mode==="set")body='<div class="row"><div><div class="name">'+esc(p.name)+'</div><div class="cat">'+fmt(unitPrice(p))+' للسيت</div>'+stockHtml(p)+'</div><div class="qty"><button data-d="-1" aria-label="أنقص">−</button><b id="qv">'+q+'</b><button data-d="1" aria-label="زِد">+</button></div></div>';
-    else body='<div class="cat" style="margin-bottom:6px">'+fmt(unitPrice(sp))+' للقنينة الواحدة. حدّد كمية كل لون تريده:</div>'+cl.map(function(c,i){return '<div class="row"><div class="name">'+esc(c)+'</div><div class="qty"><button data-ci="'+i+'" data-cd="-1" aria-label="أنقص">−</button><b>'+cq[c]+'</b><button data-ci="'+i+'" data-cd="1" aria-label="زِد">+</button></div></div>'}).join("");
-    var n=cl.reduce(function(s,c){return s+cq[c]},0);
-    openSheet('<h2>حجز الكمية</h2>'+tabs+body+'<button class="primary" id="addBtn">'+(mode==="col"?'أضف للسلة'+(n?' ('+n+' قنينة = '+fmt(unitPrice(sp)*n)+')':''):'أضف للسلة')+'</button>');
+    else body='<div class="cat" style="margin-bottom:6px">حدّد كمية كل لون تريده:</div>'+vs.map(function(v,i){var vp=Object.assign({},p,{price:v.p});return '<div class="row"><div><div class="name">'+esc(v.n)+'</div><div class="cat">'+priceHtml(vp)+' للقنينة</div></div><div class="qty"><button data-ci="'+i+'" data-cd="-1" aria-label="أنقص">−</button><b>'+cq[i]+'</b><button data-ci="'+i+'" data-cd="1" aria-label="زِد">+</button></div></div>'}).join("");
+    var n=0,tot=0;vs.forEach(function(v,i){n+=cq[i];tot+=unitPrice(Object.assign({},p,{price:v.p}))*cq[i]});
+    openSheet('<h2>حجز الكمية</h2>'+tabs+body+'<button class="primary" id="addBtn">'+(mode==="col"&&n?'أضف للسلة ('+n+' قنينة = '+fmt(tot)+')':'أضف للسلة')+'</button>');
     $("sheet").onclick = function(e){
       var t = e.target;
       if(t.dataset.mode){mode=t.dataset.mode;return draw()}
       if(t.dataset.d){q=Math.max(1,q+Number(t.dataset.d));$("qv").textContent=q}
-      if(t.dataset.ci!=null){var c=cl[Number(t.dataset.ci)];cq[c]=Math.max(0,cq[c]+Number(t.dataset.cd));return draw()}
+      if(t.dataset.ci!=null){var i=Number(t.dataset.ci);cq[i]=Math.max(0,cq[i]+Number(t.dataset.cd));return draw()}
       if(t.id==="addBtn"){
         if(mode==="set")cart[id]=(cart[id]||0)+q;
-        else{if(!n)return toast("حدّد كمية لون واحد على الأقل");cl.forEach(function(c){if(cq[c]>0){var k=id+"|"+c;cart[k]=(cart[k]||0)+cq[c]}})}
+        else{if(!n)return toast("حدّد كمية لون واحد على الأقل");vs.forEach(function(v,i){if(cq[i]>0){var k=id+"|"+v.n;cart[k]=(cart[k]||0)+cq[i]}})}
         updBadge();closeSheet();toast("انضاف للسلة")}
     };
   }
